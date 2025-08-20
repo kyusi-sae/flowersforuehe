@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>For Shane 🌸💖</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background: linear-gradient(#b3e5fc, #e1f5fe);
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      overflow: hidden;
+    }
+    .sky {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .cloud {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.8;
+      animation: drift 60s linear infinite;
+    }
+    @keyframes drift {
+      from { transform: translateX(-200px); }
+      to { transform: translateX(100vw); }
+    }
+    .bouquet {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      gap: 20px;
+      justify-items: center;
+      align-items: center;
+    }
+    .flower {
+      font-size: 3rem;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+      opacity: 0.9;
+    }
+    .flower.locked {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+    .flower.active:hover {
+      transform: scale(1.2);
+    }
+    .message {
+      margin-top: 20px;
+      font-size: 1.2rem;
+      text-align: center;
+      color: #444;
+      background: #fff8;
+      padding: 10px 20px;
+      border-radius: 12px;
+      max-width: 90%;
+    }
+    .final-card {
+      display: none;
+      margin-top: 30px;
+      padding: 20px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      font-size: 1.3rem;
+      text-align: center;
+      max-width: 90%;
+    }
+    canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+  <div class="sky">
+    <div class="cloud" style="width:120px; height:80px; top:20%; animation-duration:80s;"></div>
+    <div class="cloud" style="width:180px; height:100px; top:40%; animation-duration:100s;"></div>
+    <div class="cloud" style="width:150px; height:90px; top:70%; animation-duration:90s;"></div>
+  </div>
+
+  <div class="bouquet">
+    <div class="flower active">🌸</div>
+    <div class="flower locked">🌼</div>
+    <div class="flower locked">🌸</div>
+    <div class="flower locked">🌼</div>
+    <div class="flower locked">🌸</div>
+    <div class="flower locked">🌼</div>
+    <div class="flower locked">🌸</div>
+  </div>
+
+  <div class="message">Tap the first flower 🌸</div>
+  <div class="final-card">
+    <strong>To: Shane<br>From: Kyusi 💕</strong><br><br>
+    Happy Anniversary! 🌼🌸 Placeholder lang muna ito since nagbabawi pa ako sa pira HAHAHAHA 😅  
+    MORE REAL FLOWERS WILL COME SOON!  
+    <br><br> I LOVE YOU! 💖
+  </div>
+
+  <canvas id="confetti"></canvas>
+
+  <script>
+    const messages = [
+      "HiII BEBEEE🌼",
+      "Happy SIKOND Anniversary!!! 💖",
+      "I’m so VERY VERY VERY PROUD OF UUU ✨",
+      "U make me want to live hehe",
+      "Can’t wait to see you soon 💕",
+      "More flowers will come, reyal na! 🌸",
+      "I LOVE YOU!! 💗"
+    ];
+
+    const flowers = document.querySelectorAll('.flower');
+    const msgBox = document.querySelector('.message');
+    const finalCard = document.querySelector('.final-card');
+    let step = 0;
+
+    flowers.forEach((flower, i) => {
+      flower.addEventListener('click', () => {
+        if (i === step) {
+          flower.style.transform = "scale(1.5)";
+          setTimeout(() => flower.style.transform = "scale(1)", 400);
+          msgBox.textContent = messages[step];
+          flower.classList.remove("active");
+          flower.classList.add("opened");
+          if (step + 1 < flowers.length) {
+            flowers[step + 1].classList.remove("locked");
+            flowers[step + 1].classList.add("active");
+          } else {
+            msgBox.style.display = "none";
+            finalCard.style.display = "block";
+            startConfetti();
+          }
+          step++;
+        }
+      });
+    });
+
+    // Confetti
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const confetti = [];
+    for (let i = 0; i < 150; i++) {
+      confetti.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        r: Math.random() * 6 + 4,
+        d: Math.random() * 200,
+        color: `hsl(${Math.random()*360}, 70%, 60%)`,
+        tilt: Math.random() * 10 - 10
+      });
+    }
+
+    function drawConfetti() {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      confetti.forEach(c => {
+        ctx.beginPath();
+        ctx.fillStyle = c.color;
+        ctx.fillRect(c.x, c.y, c.r, c.r);
+        ctx.fill();
+      });
+      update();
+    }
+
+    function update() {
+      confetti.forEach(c => {
+        c.y += Math.cos(c.d) + 2;
+        c.x += Math.sin(c.d);
+        if (c.y > canvas.height) {
+          c.y = -10;
+          c.x = Math.random() * canvas.width;
+        }
+      });
+    }
+
+    function startConfetti() {
+      setInterval(drawConfetti, 20);
+    }
+  </script>
+</body>
+</html>
